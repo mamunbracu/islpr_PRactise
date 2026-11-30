@@ -1,7 +1,8 @@
 import json,urllib.request,urllib.error,time,sys,base64
 J,N=int(sys.argv[1]),int(sys.argv[2])
 T=json.load(open('ideas_topics.json'))
-items=[(g,i,t) for g,ts in T.items() for i,t in enumerate(ts)][J::N]
+ONLY=set(json.load(open('only.json')))
+items=[(g,i,t) for g,ts in T.items() for i,t in enumerate(ts) if f'{g}|{i}' in ONLY][J::N]
 G={
 "formal-letter":("a formal letter or email (ISLPR Writing Task 1)",160,"title = a clear subject line; ideas = the 2 main points of the body; problems = 1-2 reasons/issues behind the request; recs = 1-2 specific requests or actions you ask for","Use Dear .../Yours sincerely or faithfully, sign as Sam Ahmed"),
 "semi-formal-email":("a semi-formal email to a colleague (ISLPR Writing Task 1)",150,"title = subject line; ideas = 2 main points; problems = 1-2 issues; recs = 1-2 requests/next steps","Start 'Hi <first name>,', friendly but professional, sign 'Thanks, Sam'"),
