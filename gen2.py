@@ -1,8 +1,8 @@
 import json,urllib.request,urllib.error,time,sys,base64
 J,N=int(sys.argv[1]),int(sys.argv[2])
 T=json.load(open('ideas_topics.json'))
-ONLY=set(json.load(open('only.json')))
-items=[(g,i,t) for g,ts in T.items() for i,t in enumerate(ts) if f'{g}|{i}' in ONLY][J::N]
+P=json.load(open('peda.json'))
+items=[(g,i,t,ped) for i,(ped,g,t) in enumerate(P)][J::N]
 G={
 "formal-letter":("a formal letter or email (ISLPR Writing Task 1)",160,"title = a clear subject line; ideas = the 2 main points of the body; problems = 1-2 reasons/issues behind the request; recs = 1-2 specific requests or actions you ask for","Use Dear .../Yours sincerely or faithfully, sign as Sam Ahmed"),
 "semi-formal-email":("a semi-formal email to a colleague (ISLPR Writing Task 1)",150,"title = subject line; ideas = 2 main points; problems = 1-2 issues; recs = 1-2 requests/next steps","Start 'Hi <first name>,', friendly but professional, sign 'Thanks, Sam'"),
@@ -29,15 +29,16 @@ def ask(p):
     except Exception as e:
       print("err",e,flush=True);time.sleep(47)
 out={}
-for g,i,t in items:
+for g,i,t,ped in items:
   kind,words,fields,style=G[g]
   p=f"""You are an expert ISLPR writing examiner in Australia helping a pre-service secondary Maths and IT teacher in Western Sydney prepare for ISLPR Level 4.
-Topic: "{t}". Text type: {kind}.
+Topic: "{t}". Text type: {kind}. The pedagogy in focus is: {ped}. Use its correct terminology accurately (as used in NSW secondary schools and Australian teacher education).
+0) what = a one-line plain-English definition of {ped} (max 20 words); terms = 5 to 6 key terms/phrases a Level 4 writer could use about it.
 1) Make a quick PLAN as short NOTES (3 to 9 words each, NOT full sentences): {fields}. Make the ideas specific to secondary schools, classrooms and teaching.
 2) Show how to turn idea 1 into a paragraph (PEEL): t = topic sentence, e = explanation sentence, x = a concrete example sentence from a school, l = linking sentence.
 3) Write a model answer at ISLPR Level 4+ of about {words} words that uses EXACTLY those notes (both ideas, the problems and the recommendations). {style}. Natural Australian English, varied sentences, precise vocabulary, clear paragraphs separated by blank lines. No markdown symbols.
-Reply with ONLY JSON: {{"title":"...","ideas":["...","..."],"problems":["..."],"recs":["..."],"peel":{{"t":"...","e":"...","x":"...","l":"..."}},"sample":"..."}}"""
+Reply with ONLY JSON: {{"what":"...","terms":["..."],"title":"...","ideas":["...","..."],"problems":["..."],"recs":["..."],"peel":{{"t":"...","e":"...","x":"...","l":"..."}},"sample":"..."}}"""
   j=ask(p)
-  if j:out[f"{g}|{i}"]=j;print("ok",g,i,len(j["sample"].split()),flush=True)
+  if j:j["ped"]=ped;j["genre"]=g;j["topic"]=t;out[f"p|{i}"]=j;print("ok",g,i,len(j["sample"].split()),flush=True)
   else:print("FAILED",g,i,flush=True)
 print("B64OUT",base64.b64encode(json.dumps(out).encode()).decode(),flush=True)
