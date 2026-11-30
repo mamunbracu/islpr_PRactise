@@ -17,10 +17,10 @@ G={
 "story":("a short story / personal narrative (ISLPR Writing Task 2)",260,"title = story title; ideas = 2 key events; problems = 1-2 complications; recs = 1-2 lessons learned","Past tense, orientation, complication, resolution, reflection; teaching context")}
 def ask(p):
   for a in range(8):
-    body={"model":"openai","messages":[{"role":"user","content":p}],"temperature":0.5,"referrer":"mamunbracu.github.io","private":True}
+    body={"model":"openai","messages":[{"role":"user","content":p}],"temperature":0.5,"seed":int(time.time()*1000)%100000+a,"referrer":"mamunbracu.github.io","private":True}
     try:
       d=json.load(urllib.request.urlopen(urllib.request.Request("https://text.pollinations.ai/openai",data=json.dumps(body).encode(),headers={"content-type":"application/json"}),timeout=150))
-      c=d["choices"][0]["message"].get("content") or "";j=json.loads(c[c.find("{"):c.rfind("}")+1])
+      c=d["choices"][0]["message"].get("content") or "";j=json.loads(c[c.find("{"):c.rfind("}")+1],strict=False)
       w=len(j.get("sample","").split())
       if w<120 or not j.get("ideas"):raise ValueError("short %d"%w)
       return j
